@@ -6,7 +6,6 @@ import subprocess
 import sys
 import time
 import urllib.request
-import urllib.parse
 
 import util
 from util import run
@@ -206,7 +205,7 @@ def fetch_key_response():
         args["alerts"] = alerts
     if branch:
         args["branch"] = branch
-    url = "https://key.dalihub.com/?%s" % urllib.parse.urlencode(args)
+    url = util.key_url(args)
     for delay in [1, 5, 10]:
         try:
             with urllib.request.urlopen(url, timeout=10) as f:

@@ -1,5 +1,6 @@
 import hashlib
 import subprocess as sp
+import urllib.parse
 
 # Check out my new mixtape, it's called: Roll Your Own Crypto, Vol. 1
 
@@ -23,6 +24,18 @@ def crypt_f(key, path_in, path_out):
     with open(path_in, 'rb') as f_in:
         with open(path_out, 'wb') as f_out:
             f_out.write(crypt(key, f_in.read()))
+
+def key_url(params):
+    # Legacy and Trixie hubs share a release tag. Missing OS metadata must
+    # never prevent the hub from requesting its key.
+    try:
+        with open("/etc/os-release", encoding="utf-8") as f:
+            release = dict(line.strip().split("=", 1) for line in f if "=" in line)
+    except (OSError, UnicodeError):
+        release = {}
+    if release.get("VERSION_CODENAME", "").strip("\"'") == "trixie":
+        params = dict(params, os="trixie")
+    return "https://key.dalihub.com/?" + urllib.parse.urlencode(params)
 
 def run(args, shell=True, check=0, stdout=sp.PIPE, stderr=sp.PIPE, **kwargs):
     proc = sp.run(args, shell=shell, check=check, stdout=stdout,
