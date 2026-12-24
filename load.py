@@ -15,6 +15,9 @@ REGISTRATION_FILEPATH = "./user-data/registration.json"
 BASE = "%s/.." % sys.path[0]
 os.chdir(BASE)
 
+# Select once, even when a cached key skips the HAT query. ZWD inherits it.
+os.environ["ZWD_DALI_PORT"] = util.dali_uart()
+
 RAM_DIR = "ramdisk"
 KEY_FILEPATH = "./key"
 TMP_KEY_FILEPATH = "/tmp/atx-led-key"
@@ -117,7 +120,7 @@ def get_channels():
     try:
         channels = 1
         conn = serial.Serial(
-            port="/dev/ttyS0",
+            port=os.environ["ZWD_DALI_PORT"],
             baudrate=19200,
             parity=serial.PARITY_NONE,
             stopbits=serial.STOPBITS_ONE,

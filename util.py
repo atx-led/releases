@@ -25,6 +25,19 @@ def crypt_f(key, path_in, path_out):
         with open(path_out, 'wb') as f_out:
             f_out.write(crypt(key, f_in.read()))
 
+def dali_uart():
+    # The Pi 5's /dev/serial0 normally leads to its separate debug connector.
+    # UART0 is the PL011 wired to GPIO 14/15 on our Pi 5 image.
+    try:
+        with open("/proc/device-tree/model", "rb") as f:
+            model = f.read().rstrip(b"\0\n").partition(b" Rev ")[0]
+    except OSError:
+        # Older systems without a device tree use the original serial port.
+        return "/dev/ttyS0"
+    if model in (b"Raspberry Pi 5", b"Raspberry Pi 5 Model B"):
+        return "/dev/ttyAMA0"
+    return "/dev/ttyS0"
+
 def key_url(params):
     # Legacy and Trixie hubs share a release tag. Missing OS metadata must
     # never prevent the hub from requesting its key.
